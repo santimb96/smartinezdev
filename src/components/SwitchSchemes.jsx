@@ -1,5 +1,5 @@
 import { Moon, Sun } from 'lucide-preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useState } from 'preact/hooks'
 
 const THEME_COLORS = { light: '#E4E7E1', dark: '#111511' }
 
@@ -24,16 +24,18 @@ const applyScheme = (scheme) => {
 }
 
 const SwitchSchemes = ({ compact = false }) => {
-  const [scheme, setScheme] = useState(() => {
-    if (typeof document === 'undefined') return 'light'
+  // The prerendered HTML is always light (the inline boot script applies the
+  // saved or system theme before paint). Starting from the same state on the
+  // client keeps hydration identical; the layout effect below syncs the real
+  // scheme before the first paint.
+  const [scheme, setScheme] = useState('light')
 
-    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
-  })
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window === 'undefined') return
 
-    const resolved = storedScheme() || systemScheme() || 'light'
+    const resolved = document.documentElement.dataset.theme === 'dark'
+      ? 'dark'
+      : storedScheme() || systemScheme() || 'light'
     setScheme(resolved)
     applyScheme(resolved)
 
@@ -73,8 +75,8 @@ const SwitchSchemes = ({ compact = false }) => {
   return (
     <button type='button' onClick={toggleScheme} className='theme-toggle' aria-label={label} title={label}>
       {scheme === 'dark'
-        ? <Moon className='theme-icon moon' strokeWidth={2} />
-        : <Sun className='theme-icon sun' strokeWidth={2} />}
+        ? <Moon class='theme-icon moon' strokeWidth={2} />
+        : <Sun class='theme-icon sun' strokeWidth={2} />}
     </button>
   )
 }

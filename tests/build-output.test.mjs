@@ -52,6 +52,13 @@ test('prerendered content is intact', () => {
 	assert.ok(html.includes('santiagomartinezbota@gmail.com'))
 })
 
+// covers: theme toggle hydration (SSR icon carries the same classes as the client)
+test('theme toggle prerenders the light icon with the theme-icon classes', () => {
+	const match = html.match(/<button[^>]*class="theme-toggle"[^>]*>[\s\S]*?<\/button>/)
+	assert.ok(match, 'missing theme toggle button')
+	assert.match(match[0], /class="[^"]*\btheme-icon sun\b[^"]*"/)
+})
+
 // covers: donation link (Ko-fi) is prerendered, external and hidden in print
 test('ko-fi donation link is prerendered safely', () => {
 	const match = html.match(/<a[^>]*href="https:\/\/ko-fi\.com\/smartinezdev"[^>]*>/)
